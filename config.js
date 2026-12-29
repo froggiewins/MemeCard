@@ -4,5 +4,5 @@
 // The anon key is meant to be public. Never paste the "service_role" or "secret" key here.
 window.MC_CONFIG = {
   url: 'https://byzjjvpzlopusiczvjov.supabase.co',
-  key: ''
+  key: 'sb_publishable_PxtXsBgYQ-AjOiwSI2kSqw_GbH8tYvP'
 };
