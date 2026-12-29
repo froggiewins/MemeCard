@@ -15,4 +15,4 @@ Visitors can browse the cards, open a free test pack, press "I'd buy this", join
 
 Open the page with `#results` at the end of its address. Totals are public (counts only), so anyone who adds `#results` can see them too.
 
-Card pictures for Internal Screaming and So Close are public domain (Edvard Munch and Michelangelo). The other eight cards show placeholders until each meme's owner gives permission.
+Every card shows a placeholder picture until the meme's owner gives permission.

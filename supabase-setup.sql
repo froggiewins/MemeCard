@@ -24,7 +24,7 @@ revoke all on public.mc_visitors from anon, authenticated;
 
 -- Card ids and poll answers the page is allowed to save.
 create or replace function public.mc_cards() returns text[] language sql immutable as $$
-  select array['doge','boyfriend','yelling','scream','hands','grumpy','success','disaster','pain','nyan']
+  select array['doge','boyfriend','yelling','thisisfine','badluck','grumpy','success','disaster','pain','nyan']
 $$;
 
 -- Count one page view for this browser's random code, and send back its saved clicks.

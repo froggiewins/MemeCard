@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meme Card test shop</title>
-<meta name="claude:search" content="A preview shop page for Meme Card, a trading card set made from famous memes, used to test whether people want the cards. Visitors browse ten meme cards with rarity, print run and sample prices, including some whose pictures are still waiting for a licence, flip to a one-of-a-kind Unique version, open a free test pack, vote for favourites and say what they would pay. A shiny 3D card at the top can be dragged to spin and flipped to see its back. It counts visits and interest clicks, looks like a bright yellow card shop, and has no checkout.">
+<meta name="claude:search" content="A preview shop page for Meme Card, a trading card set made from famous memes, used to test whether people want the cards. Visitors browse ten meme cards with rarity, print run and sample prices, whose pictures are still waiting for a licence, flip to a one-of-a-kind Unique version, open a free test pack, vote for favourites and say what they would pay. A shiny 3D card at the top can be dragged to spin and flipped to see its back. It counts visits and interest clicks, looks like a bright yellow card shop, and has no checkout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -146,7 +146,7 @@ footer{padding:36px 0 60px;font-size:14px;color:var(--soft)}
 <div class="shadow" id="shadow"></div>
 <div class="card3d" id="card3d">
 <div class="layer" style="transform:translateZ(-1.2px)"></div><div class="layer" style="transform:translateZ(-.4px)"></div><div class="layer" style="transform:translateZ(.4px)"></div><div class="layer" style="transform:translateZ(1.2px)"></div>
-<div class="face front"><img id="frontImg" src="img/hu0.webp" alt="" draggable="false"><i class="holo"></i><i class="glare"></i></div>
+<div class="face front"><img id="frontImg" src="img/hdu0.webp" alt="" draggable="false"><i class="holo"></i><i class="glare"></i></div>
 <div class="face back"><img src="img/back.webp" alt="" draggable="false"><i class="holo"></i><i class="glare"></i></div>
 </div>
 </div>
@@ -167,7 +167,7 @@ footer{padding:36px 0 60px;font-size:14px;color:var(--soft)}
 <div class="wrap">
 <div class="head"><h2>The cards</h2>
 <div class="chips" id="filters" role="group" aria-label="Show cards by rarity"></div></div>
-<p class="small" style="margin:-8px 0 20px">Tap a card to see it big. Cards marked "Licence pending" use famous photos that belong to real people, so their pictures go on only once each owner says yes. Vote for them anyway: it tells us which owners to ask first.</p>
+<p class="small" style="margin:-8px 0 20px">Tap a card to see it big. These memes' pictures belong to real people, so each card shows a blank spot until its owner says yes. Vote for them anyway: it tells us which owners to ask first.</p>
 <div class="grid" id="grid"></div>
 </div>
 </section>
@@ -206,7 +206,7 @@ footer{padding:36px 0 60px;font-size:14px;color:var(--soft)}
 
 <footer class="wrap">
 <p id="howCount"><b>How counting works.</b> Each visit and click is counted without your name or email. Counts load in a few seconds.</p>
-<p style="margin-top:8px">Card images for Internal Screaming and So Close: Edvard Munch and Michelangelo, both public domain. The other pictures are placeholders until their owners give permission.</p>
+<p style="margin-top:8px">Every card's picture is a placeholder until the meme's owner gives permission. Meme names belong to their owners.</p>
 </footer>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Card close-up"><button class="x" id="zx" aria-label="Close">×</button><figure><div class="pair" id="zpair"></div><figcaption id="zcap"></figcaption></figure></div>
@@ -221,8 +221,8 @@ const CARDS=[
 {id:'doge',ed:'Galaxy',d:0,name:'Doge',tier:'Legendary',cap:'Such card. Very rare. Wow',from:'Shiba Inu side-eye photo'},
 {id:'boyfriend',ed:'Lava',d:1,name:'Distracted Boyfriend',tier:'Epic',cap:'When something shinier walks by',from:'Stock photo of a couple and a passer-by'},
 {id:'yelling',ed:'Glitch',d:2,name:'Woman Yelling at Cat',tier:'Epic',cap:'The argument nobody can win',from:'TV still and cat photo'},
-{id:'scream',i:0,name:'Internal Screaming',tier:'Rare',cap:'Me screaming internally',ed:'Galaxy',from:'The Scream, Edvard Munch, 1893'},
-{id:'hands',i:1,name:'So Close',tier:'Rare',cap:'So close',ed:'Lava',from:'The Creation of Adam, Michelangelo, about 1512'},
+{id:'thisisfine',ed:'Chrome',d:8,name:'This Is Fine',tier:'Epic',cap:'Totally calm. Everything is on fire.',from:'Web comic dog in a burning room'},
+{id:'badluck',ed:'Sunset',d:9,name:'Bad Luck Brian',tier:'Rare',cap:'Tried his best. The universe said no.',from:'School photo of a teen in a plaid vest'},
 {id:'grumpy',ed:'Gold Leaf',d:3,name:'Grumpy Cat',tier:'Rare',cap:'No.',from:'Grumpy-faced cat photo'},
 {id:'success',ed:'Neon',d:4,name:'Success Kid',tier:'Rare',cap:'Nailed it',from:'Toddler fist photo'},
 {id:'disaster',ed:'Crystal',d:5,name:'Disaster Girl',tier:'Rare',cap:'Everything is fine. Probably.',from:'Smiling girl and house fire photo'},
@@ -345,7 +345,7 @@ $('openPack').onclick=()=>{
 };
 
 /* ---- 3D card ---- */
-const PICKS=[{l:'Unique Galaxy',f:'img/hu0.webp'},{l:'Internal Screaming',f:'img/hc0.webp'},{l:'Unique Lava',f:'img/hu1.webp'},{l:'So Close',f:'img/hc1.webp'},{l:'Doge (licence pending)',f:'img/d0.webp'},{l:'Unique Doge (licence pending)',f:'img/du0.webp'}];
+const PICKS=[{l:'Unique Doge',f:'img/hdu0.webp'},{l:'Doge',f:'img/d0.webp'},{l:'Unique This Is Fine',f:'img/hdu8.webp'},{l:'Unique Bad Luck Brian',f:'img/hdu9.webp'},{l:'Unique Distracted Boyfriend',f:'img/hdu1.webp'}];
 $('pick3d').innerHTML=PICKS.map((p,k)=>`<button class="chip" data-p="${k}" aria-pressed="${k===0}">${esc(p.l)}</button>`).join('');
 const card3d=$('card3d'),stage=$('stage'),shadow=$('shadow');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
