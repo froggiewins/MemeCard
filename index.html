@@ -174,7 +174,7 @@ footer{padding:36px 0 60px;font-size:14px;color:var(--soft)}
 
 <section class="dark" id="packs">
 <div class="wrap">
-<div class="head"><h2>Open a free test pack</h2><p class="small">Five cards, picked with the real print-run odds. A Unique turns up about once in every 30 pulls.</p></div>
+<div class="head"><h2>Open a free test pack</h2><p class="small">Five cards, picked with the real print-run odds. A Unique turns up about once in every 25 pulls.</p></div>
 <div class="pack" id="pack"></div>
 <div class="cta"><button class="btn main" id="openPack">Open a pack</button><span class="small" id="packNote">Packs opened by everyone: –</span></div>
 </div>
@@ -218,18 +218,19 @@ footer{padding:36px 0 60px;font-size:14px;color:var(--soft)}
 const TIERS={Legendary:{n:9,price:30,c:'#e7b53a'},Epic:{n:18,price:15,c:'#b07be6'},Rare:{n:27,price:8,c:'#5b93ff'},Uncommon:{n:45,price:4,c:'#4fc46d'},Common:{n:63,price:2,c:'#b7bcc2'}};
 const UNIQUE_PRICE=40;
 const CARDS=[
-{id:'doge',d:0,name:'Doge',tier:'Legendary',cap:'Such card. Very rare. Wow',from:'Shiba Inu side-eye photo'},
-{id:'boyfriend',d:1,name:'Distracted Boyfriend',tier:'Epic',cap:'When something shinier walks by',from:'Stock photo of a couple and a passer-by'},
-{id:'yelling',d:2,name:'Woman Yelling at Cat',tier:'Epic',cap:'The argument nobody can win',from:'TV still and cat photo'},
+{id:'doge',ed:'Galaxy',d:0,name:'Doge',tier:'Legendary',cap:'Such card. Very rare. Wow',from:'Shiba Inu side-eye photo'},
+{id:'boyfriend',ed:'Lava',d:1,name:'Distracted Boyfriend',tier:'Epic',cap:'When something shinier walks by',from:'Stock photo of a couple and a passer-by'},
+{id:'yelling',ed:'Glitch',d:2,name:'Woman Yelling at Cat',tier:'Epic',cap:'The argument nobody can win',from:'TV still and cat photo'},
 {id:'scream',i:0,name:'Internal Screaming',tier:'Rare',cap:'Me screaming internally',ed:'Galaxy',from:'The Scream, Edvard Munch, 1893'},
 {id:'hands',i:1,name:'So Close',tier:'Rare',cap:'So close',ed:'Lava',from:'The Creation of Adam, Michelangelo, about 1512'},
-{id:'grumpy',d:3,name:'Grumpy Cat',tier:'Rare',cap:'No.',from:'Grumpy-faced cat photo'},
-{id:'success',d:4,name:'Success Kid',tier:'Rare',cap:'Nailed it',from:'Toddler fist photo'},
-{id:'disaster',d:5,name:'Disaster Girl',tier:'Rare',cap:'Everything is fine. Probably.',from:'Smiling girl and house fire photo'},
-{id:'pain',d:6,name:'Hide the Pain',tier:'Uncommon',cap:'Smiling through absolutely everything',from:'Smiling older man stock photo'},
-{id:'nyan',d:7,name:'Nyan Cat',tier:'Uncommon',cap:'Flying forever on a rainbow',from:'Pixel cat with rainbow trail'}];
+{id:'grumpy',ed:'Gold Leaf',d:3,name:'Grumpy Cat',tier:'Rare',cap:'No.',from:'Grumpy-faced cat photo'},
+{id:'success',ed:'Neon',d:4,name:'Success Kid',tier:'Rare',cap:'Nailed it',from:'Toddler fist photo'},
+{id:'disaster',ed:'Crystal',d:5,name:'Disaster Girl',tier:'Rare',cap:'Everything is fine. Probably.',from:'Smiling girl and house fire photo'},
+{id:'pain',ed:'Toxic',d:6,name:'Hide the Pain',tier:'Uncommon',cap:'Smiling through absolutely everything',from:'Smiling older man stock photo'},
+{id:'nyan',ed:'Arctic Aurora',d:7,name:'Nyan Cat',tier:'Uncommon',cap:'Flying forever on a rainbow',from:'Pixel cat with rainbow trail'}];
 const pending=c=>c.d!=null;
 const std=c=>pending(c)?'img/d'+c.d+'.webp':'img/c'+c.i+'.webp';
+const uni=c=>pending(c)?'img/du'+c.d+'.webp':'img/u'+c.i+'.webp';
 const PRICES={p5:'NZ$5',p10:'NZ$10',p15:'NZ$15',p20:'NZ$20 or more',none:'I wouldn\'t buy a pack'};
 const HOW={packs:'Random packs',singles:'Pick single cards',both:'Both'};
 const CFG=window.MC_CONFIG||{};
@@ -300,15 +301,15 @@ const uniqueShown=new Set();
 $('grid').innerHTML=CARDS.map(c=>`<article class="card" data-tier="${c.tier}" data-id="${c.id}">
 <div class="art"><button data-zoom="${c.id}" aria-label="See ${esc(c.name)} big"><img src="${std(c)}" alt="${esc(c.name)} card${pending(c)?', picture waiting for the owner&#39;s permission':': '+esc(c.cap)}" loading="lazy"></button></div>
 <div class="meta"><h3>${esc(c.name)}</h3><span class="tag" style="background:${TIERS[c.tier].c}">${c.tier}</span></div>
-<div class="meta"><span class="small">${TIERS[c.tier].n} copies · ${pending(c)?'<b class="lp">Licence pending</b>':'Unique: '+esc(c.ed)+' edition'}</span><span class="price" data-price>NZ$${TIERS[c.tier].price}</span></div>
-<div class="row">${pending(c)?'':'<button class="btn" data-flip="'+c.id+'" aria-pressed="false">See Unique</button>'}<button class="btn want" data-want="${c.id}" aria-pressed="false">${HEART}<span>I'd buy this</span></button></div>
+<div class="meta"><span class="small">${TIERS[c.tier].n} copies · ${pending(c)?'<b class="lp">Licence pending</b> · ':''}Unique: ${esc(c.ed)} edition</span><span class="price" data-price>NZ$${TIERS[c.tier].price}</span></div>
+<div class="row"><button class="btn" data-flip="${c.id}" aria-pressed="false">See Unique</button><button class="btn want" data-want="${c.id}" aria-pressed="false">${HEART}<span>I'd buy this</span></button></div>
 <span class="small" data-wantcount></span>
 </article>`).join('');
 $('grid').addEventListener('click',e=>{
   const f=e.target.closest('[data-flip]'),w=e.target.closest('[data-want]'),z=e.target.closest('[data-zoom]');
   if(f){const id=f.dataset.flip,card=CARDS.find(c=>c.id===id),art=f.closest('.card');
     const on=!uniqueShown.has(id); on?uniqueShown.add(id):uniqueShown.delete(id);
-    art.querySelector('img').src=`img/${on?'u':'c'}${card.i}.webp`;
+    art.querySelector('img').src=on?uni(card):std(card);
     art.querySelector('[data-price]').textContent='NZ$'+(on?UNIQUE_PRICE:TIERS[card.tier].price);
     f.textContent=on?'See standard':'See Unique';f.setAttribute('aria-pressed',on);}
   if(w){const id=w.dataset.want;change('want',()=>{mine.want={...mine.want,[id]:!mine.want[id]}});
@@ -335,7 +336,7 @@ $('pack').innerHTML='<div class="slot">?</div>'.repeat(5);
 const pool=CARDS.flatMap(c=>Array(TIERS[c.tier].n).fill(c));
 $('openPack').onclick=()=>{
   const pulls=Array.from({length:5},()=>{const c=pool[Math.floor(Math.random()*pool.length)],n=1+Math.floor(Math.random()*TIERS[c.tier].n);return{c,n,u:n===1}});
-  $('pack').innerHTML=pulls.map((p,k)=>`<div><div class="slot${p.u?' u':''}"><img src="${p.u&&!pending(p.c)?'img/u'+p.c.i+'.webp':std(p.c)}" alt="${esc(p.c.name)}${p.u?' Unique':''}" style="animation-delay:${k*.18}s"></div><p class="pull">${p.u?'UNIQUE ':''}#${String(p.n).padStart(2,'0')}/${TIERS[p.c.tier].n}</p></div>`).join('');
+  $('pack').innerHTML=pulls.map((p,k)=>`<div><div class="slot${p.u?' u':''}"><img src="${p.u?uni(p.c):std(p.c)}" alt="${esc(p.c.name)}${p.u?' Unique':''}" style="animation-delay:${k*.18}s"></div><p class="pull">${p.u?'UNIQUE ':''}#${String(p.n).padStart(2,'0')}/${TIERS[p.c.tier].n}</p></div>`).join('');
   const got=pulls.filter(p=>p.u);
   if(got.length)toast('You pulled a Unique: '+got.map(p=>p.c.name).join(', ')+'!');
   $('openPack').textContent='Open another';
@@ -344,7 +345,7 @@ $('openPack').onclick=()=>{
 };
 
 /* ---- 3D card ---- */
-const PICKS=[{l:'Unique Galaxy',f:'img/hu0.webp'},{l:'Internal Screaming',f:'img/hc0.webp'},{l:'Unique Lava',f:'img/hu1.webp'},{l:'So Close',f:'img/hc1.webp'},{l:'Doge (licence pending)',f:'img/d0.webp'}];
+const PICKS=[{l:'Unique Galaxy',f:'img/hu0.webp'},{l:'Internal Screaming',f:'img/hc0.webp'},{l:'Unique Lava',f:'img/hu1.webp'},{l:'So Close',f:'img/hc1.webp'},{l:'Doge (licence pending)',f:'img/d0.webp'},{l:'Unique Doge (licence pending)',f:'img/du0.webp'}];
 $('pick3d').innerHTML=PICKS.map((p,k)=>`<button class="chip" data-p="${k}" aria-pressed="${k===0}">${esc(p.l)}</button>`).join('');
 const card3d=$('card3d'),stage=$('stage'),shadow=$('shadow');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -386,9 +387,8 @@ draw3d();requestAnimationFrame(tick);
 
 /* ---- zoom ---- */
 function openZoom(id){const c=CARDS.find(x=>x.id===id);
-  $('zpair').innerHTML=pending(c)?`<img src="${std(c)}" alt="${esc(c.name)} card, picture waiting for licence">`:`<img src="img/c${c.i}.webp" alt="${esc(c.name)} standard card"><img src="img/u${c.i}.webp" alt="${esc(c.name)} Unique card">`;
-  $('zpair').style.gridTemplateColumns=pending(c)?'minmax(0,420px)':'';
-  $('zcap').textContent=pending(c)?`${c.name} · ${TIERS[c.tier].n} copies · licence pending: the picture goes on once its owner says yes`:`${c.name} · standard (${TIERS[c.tier].n} copies) and Unique #01 ${c.ed} edition · from ${c.from}`;
+  $('zpair').innerHTML=`<img src="${std(c)}" alt="${esc(c.name)} standard card"><img src="${uni(c)}" alt="${esc(c.name)} Unique card">`;
+  $('zcap').textContent=pending(c)?`${c.name} · standard (${TIERS[c.tier].n} copies) and Unique #01 ${c.ed} edition · licence pending: the picture goes on once its owner says yes`:`${c.name} · standard (${TIERS[c.tier].n} copies) and Unique #01 ${c.ed} edition · from ${c.from}`;
   $('zoom').classList.add('open');$('zx').focus();}
 const closeZoom=()=>$('zoom').classList.remove('open');
 $('zx').onclick=closeZoom;$('zoom').onclick=e=>{if(e.target===$('zoom'))closeZoom()};
