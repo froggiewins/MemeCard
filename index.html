@@ -211,7 +211,7 @@ footer{padding:36px 0 60px;font-size:14px;color:var(--soft)}
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Card close-up"><button class="x" id="zx" aria-label="Close">×</button><figure><div class="pair" id="zpair"></div><figcaption id="zcap"></figcaption></figure></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?t='+Date.now()+'"><\/script>')</script>
 
 <script>
 {
@@ -235,14 +235,29 @@ const PRICES={p5:'NZ$5',p10:'NZ$10',p15:'NZ$15',p20:'NZ$20 or more',none:'I woul
 const HOW={packs:'Random packs',singles:'Pick single cards',both:'Both'};
 const CFG=window.MC_CONFIG||{};
 const SUPA=!!(CFG.url&&CFG.key)&&/^https:\/\//.test(CFG.url);
+let why='';
+function reason(e){
+  if(!e)return 'Counter error';
+  if(e.name==='AbortError')return "Supabase didn't answer in time";
+  if(e.status==null)return "Can't reach Supabase";
+  const code=(e.body&&e.body.code)||'';
+  if(e.status===404||code==='PGRST202'||code==='42883')return 'Setup not run in Supabase';
+  if(e.status===401||e.status===403)return 'Supabase key rejected';
+  return 'Counter error (HTTP '+e.status+(code?' '+code:'')+')';
+}
 async function rpc(name,args){
-  const r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+name,{method:'POST',headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(args||{})});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const txt=await r.text();return txt?JSON.parse(txt):null;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  let r;
+  try{r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+name,{method:'POST',cache:'no-store',signal:ctl.signal,
+    headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json',Accept:'application/json'},/^sb_/.test(CFG.key)?{}:{Authorization:'Bearer '+CFG.key}),body:JSON.stringify(args||{})})}
+  finally{clearTimeout(to)}
+  const txt=await r.text();let body=null;try{body=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){const err=new Error('HTTP '+r.status);err.status=r.status;err.body=body;console.warn('Meme Card counter:',name,r.status,body);throw err}
+  return body;
 }
 let vid='';try{vid=localStorage.getItem('mc-vid')||'';if(!/^[0-9a-f-]{36}$/.test(vid)){vid=crypto.randomUUID();localStorage.setItem('mc-vid',vid)}}catch(e){vid=crypto.randomUUID?crypto.randomUUID():''}
 let serverT=null;
-async function refreshTotals(){try{serverT=await rpc('mc_totals');render()}catch(e){}}
+async function refreshTotals(){try{serverT=await rpc('mc_totals');why='';render()}catch(e){why=reason(e)+' (totals)';render()}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4 7 4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 4 0 6.2 4.2 4.6 7.8C19.5 16.4 12 21 12 21z"/></svg>';
@@ -400,7 +415,7 @@ let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('sho
 function render(){
   const t=totals();
   $('sViews').textContent=fmt(t&&t.views);$('sPeople').textContent=fmt(t&&t.people);$('sWants').textContent=fmt(t&&t.wants);
-  $('viewPill').textContent=t?fmt(t.views)+' views':(mode==='loading'?'Counting views…':'Views not shown');
+  $('viewPill').textContent=t?fmt(t.views)+' views':(mode==='loading'?'Counting views…':(why?'Not counting: '+why:'Views not shown'));
   $('liveDot').classList.toggle('off',mode!=='live'&&mode!=='supa');
   $('launchBtn').setAttribute('aria-pressed',!!mine.launch);$('launchBtn').classList.toggle('on',!!mine.launch);
   $('launchBtn').textContent=mine.launch?"You're counted in ✓":'Count me in for launch';
@@ -414,7 +429,7 @@ function render(){
     live:'Your visit and clicks are counted, without your name or email.',
     supa:'Your visit and clicks are counted under a random code kept in this browser, never your name or email. Only totals are ever shown.',
     readonly:'You can see the totals, but your own visit and clicks are only kept on this device, because this preview can only save for people the owner has invited to edit it.',
-    local:'This preview can\'t save anything for you right now, so your clicks are only kept on this device and the totals aren\'t shown.',
+    local:'This preview can\'t save anything for you right now, so your clicks are only kept on this device and the totals aren\'t shown.'+(why?' Reason: '+why+'.':''),
     loading:'Counts load in a few seconds.'}[mode]);
   if(mode==='supa')isOwner=location.hash==='#results';
   if(isOwner&&t)paintOwner(t);else $('owner').hidden=true;
@@ -445,9 +460,10 @@ render();
       for(const f of touched)mine[f]=local[f];
       mode='supa';keep();await refreshTotals();if(touched.size)save();
       setInterval(()=>{if(!document.hidden)refreshTotals()},30000);
-    }catch(e){mode='local';mine.visits=(+mine.visits||0)+1;keep();render()}
+    }catch(e){why=reason(e);console.warn('Meme Card counter:',e);mode='local';mine.visits=(+mine.visits||0)+1;keep();render()}
     return;
   }
+  if(!window.claude){why=!window.MC_CONFIG?"config.js didn't load":!CFG.url?'Supabase address missing in config.js':!CFG.key?'Key missing in config.js':'Supabase address in config.js looks wrong'}
   const timer=setTimeout(()=>{if(mode==='loading'){mode='local';render()}},12000);
   try{
     const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
